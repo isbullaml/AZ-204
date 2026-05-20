@@ -70,12 +70,33 @@ export default function Index() {
 	});
 
 	const answerSet = useRef(new Set<number>());
+	const [localStorageLoaded, setLocalStorageLoaded] = useState(false);
+
+	useEffect(() => {
+		const stored = localStorage.getItem('az204_answered');
+		if (stored) {
+			for (const idx of stored
+				.split(',')
+				.filter(Boolean)
+				.map(Number)
+				.filter((n) => !Number.isNaN(n))) {
+				answerSet.current.add(idx);
+			}
+		}
+		setLocalStorageLoaded(true);
+	}, []);
 
 	const answered = useMemo(() => {
 		answerSet.current.delete(data.index);
 		answerSet.current.add(data.index);
 		return Array.from(answerSet.current).join(',');
-	}, [data.index]);
+	}, [data.index, localStorageLoaded]);
+
+	useEffect(() => {
+		try {
+			localStorage.setItem('az204_answered', answered);
+		} catch {}
+	}, [answered]);
 
 	return (
 		<QuestionForm
